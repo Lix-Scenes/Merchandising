@@ -12,21 +12,35 @@ export default function App() {
   const [activeCategory, setActiveCategory] = useState<Category>('tous');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
-  // [IDÉE : CATÉGORIES] Fonction centralisée pour changer de catégorie et envoyer le tag à GA
-  const handleCategoryChange = (categoryId: Category) => {
-    setActiveCategory(categoryId);
-
-    if (typeof window !== 'undefined' && (window as any).gtag !== undefined) {
-      (window as any).gtag('event', 'view_item_list', {
-        item_category: categoryId
-      });
-    }
-  };
-
+  // Filtrage des produits selon la catégorie active
   const filtered =
     activeCategory === 'tous'
       ? products
       : products.filter(p => p.category === activeCategory);
+
+  // [IDÉE : CATÉGORIES] Fonction centralisée conforme au protocole E-commerce GA4
+  const handleCategoryChange = (categoryId: Category) => {
+    setActiveCategory(categoryId);
+
+    if (typeof window !== 'undefined' && (window as any).gtag !== undefined) {
+      // On récupère les produits qui vont s'afficher pour cette catégorie
+      const productsInList = categoryId === 'tous' 
+        ? products 
+        : products.filter(p => p.category === categoryId);
+
+      (window as any).gtag('event', 'view_item_list', {
+        item_list_id: "catalogue_principal",
+        item_list_name: "Catalogue Lix'Scènes",
+        // GA4 extrait automatiquement les "item_category" de chaque produit du tableau items
+        items: productsInList.map((product) => ({
+          item_id: product.id.toString(),
+          item_name: product.name,
+          item_category: product.category,
+          item_variant: product.isSpecial ? "Édition Spéciale" : "Standard"
+        }))
+      });
+    }
+  };
 
   const activeLabel = categories.find(c => c.id === activeCategory)?.label ?? '';
   const isSpecialEditionView = activeCategory === 'edition-speciale';
