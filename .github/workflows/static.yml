@@ -18,7 +18,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps: cracks_deploy.outputs.page_url }}
+      url: ${{ steps.cracks_deploy.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -42,9 +42,9 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # On uploade uniquement le dossier final généré par le build (souvent 'dist')
           path: './dist'
 
       - name: Deploy to GitHub Pages
         id: cracks_deploy
         uses: actions/deploy-pages@v4
+      
