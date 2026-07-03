@@ -23,7 +23,7 @@ export default function App() {
     setActiveCategory(categoryId);
 
     if (typeof window !== 'undefined' && (window as any).gtag !== undefined) {
-      // On récupère les produits qui vont s'afficher pour cette catégorie
+      // On récupère les produits qui vont s'afficher pour cette catégorie spécifique
       const productsInList = categoryId === 'tous' 
         ? products 
         : products.filter(p => p.category === categoryId);
@@ -31,7 +31,7 @@ export default function App() {
       (window as any).gtag('event', 'view_item_list', {
         item_list_id: "catalogue_principal",
         item_list_name: "Catalogue Lix'Scènes",
-        // GA4 extrait automatiquement les "item_category" de chaque produit du tableau items
+        // GA4 extrait automatiquement les "item_category" et "item_variant" de chaque produit du tableau items
         items: productsInList.map((product) => ({
           item_id: product.id.toString(),
           item_name: product.name,
