@@ -39,9 +39,9 @@ export default function ProductCard({ product, isSpecialEdition, onClick, isFirs
     e.stopPropagation();
     setImgIndex(i => (i + 1) % product.images.length);
 
-    // [IDÉE : SWIPE] Suivi Google Analytics du changement d'image (Swipe tactile ou clic flèche)
+    // [IDÉE : SWIPE] Utilisation d'un événement personnalisé pour ne pas polluer l'entonnoir des listes d'articles
     if (typeof window !== 'undefined' && (window as any).gtag !== undefined) {
-      (window as any).gtag('event', 'view_item_list', {
+      (window as any).gtag('event', 'product_interaction', {
         item_name: product.name,
         action_type: "swipe_image"
       });
@@ -87,7 +87,7 @@ export default function ProductCard({ product, isSpecialEdition, onClick, isFirs
     setTouchStartX(null);
   };
 
-  // --- Gestion du clic pour Google Analytics ---
+  // --- Gestion du clic pour Google Analytics (100% Alignée E-commerce Standard) ---
   const handleCardClick = () => {
     if (typeof window !== 'undefined' && (window as any).gtag !== undefined) {
       (window as any).gtag('event', 'select_item', {
@@ -97,7 +97,7 @@ export default function ProductCard({ product, isSpecialEdition, onClick, isFirs
           {
             item_id: product.id.toString(),
             item_name: product.name,
-            // [IDÉE : ÉDITION SPÉCIALE] Distingue les modèles classiques des collections spéciales
+            item_category: product.category, // Mappé proprement avec ton products.ts
             item_variant: product.isSpecial ? "Édition Spéciale" : "Standard"
           }
         ]
