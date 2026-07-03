@@ -39,7 +39,7 @@ export default function ProductCard({ product, isSpecialEdition, onClick, isFirs
     e.stopPropagation();
     setImgIndex(i => (i + 1) % product.images.length);
 
-    // [IDÉE : SWIPE] Utilisation d'un événement personnalisé pour ne pas polluer l'entonnoir des listes d'articles
+    // [IDÉE : SWIPE] Utilisation d'un événement personnalisé pour mesurer l'engagement
     if (typeof window !== 'undefined' && (window as any).gtag !== undefined) {
       (window as any).gtag('event', 'product_interaction', {
         item_name: product.name,
@@ -87,20 +87,13 @@ export default function ProductCard({ product, isSpecialEdition, onClick, isFirs
     setTouchStartX(null);
   };
 
-  // --- Gestion du clic pour Google Analytics (100% Alignée E-commerce Standard) ---
+  // --- Gestion du clic simplifiée et directe pour ton Catalogue ---
   const handleCardClick = () => {
     if (typeof window !== 'undefined' && (window as any).gtag !== undefined) {
-      (window as any).gtag('event', 'select_item', {
-        item_list_id: "catalogue_principal",
-        item_list_name: "Catalogue Lix'Scènes",
-        items: [
-          {
-            item_id: product.id.toString(),
-            item_name: product.name,
-            item_category: product.category, // Mappé proprement avec ton products.ts
-            item_variant: product.isSpecial ? "Édition Spéciale" : "Standard"
-          }
-        ]
+      // Événement personnalisé pour envoyer le texte brut à l'interface en Temps Réel
+      (window as any).gtag('event', 'clic_article', {
+        nom_article: product.name,
+        categorie_article: product.category
       });
     }
 
