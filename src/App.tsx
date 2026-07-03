@@ -18,12 +18,12 @@ export default function App() {
       ? products
       : products.filter(p => p.category === activeCategory);
 
-  // [IDÉE : CATÉGORIES] Fonction centralisée conforme au protocole E-commerce GA4
+  // Fonction centralisée conforme au protocole E-commerce GA4 pour le changement de catégorie
   const handleCategoryChange = (categoryId: Category) => {
     setActiveCategory(categoryId);
 
     if (typeof window !== 'undefined' && (window as any).gtag !== undefined) {
-      // On récupère les produits qui vont s'afficher pour cette catégorie spécifique
+      // Récupération des produits qui vont s'afficher pour cette catégorie
       const productsInList = categoryId === 'tous' 
         ? products 
         : products.filter(p => p.category === categoryId);
@@ -31,7 +31,6 @@ export default function App() {
       (window as any).gtag('event', 'view_item_list', {
         item_list_id: "catalogue_principal",
         item_list_name: "Catalogue Lix'Scènes",
-        // GA4 extrait automatiquement les "item_category" et "item_variant" de chaque produit du tableau items
         items: productsInList.map((product) => ({
           item_id: product.id.toString(),
           item_name: product.name,
@@ -49,7 +48,8 @@ export default function App() {
     <div className="min-h-screen bg-[#111111]">
       <Header />
       <Hero />
-      {/* Utilisation de notre nouvelle fonction de changement de catégorie avec tag GA */}
+      
+      {/* Barre des catégories avec le tracker GA4 intégré */}
       <CategoryBar active={activeCategory} onChange={handleCategoryChange} />
 
       <main
@@ -89,7 +89,7 @@ export default function App() {
             </span>
           </div>
 
-          {/* Special edition intro */}
+          {/* Intro Édition Spéciale */}
           {isSpecialEditionView && (
             <div className="mb-10 p-6 rounded-2xl border border-brand-blue/20 bg-white/5">
               <p className="text-white/70 text-sm leading-relaxed">
@@ -101,22 +101,24 @@ export default function App() {
             </div>
           )}
 
-          {/* Grid */}
+          {/* Grille des cartes produits */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
             {filtered.map((product, index) => (
               <ProductCard
                 key={product.id}
                 product={product}
                 isSpecialEdition={product.isSpecial}
-                onClick={() => setSelectedProduct(product)}
-                isFirst={index === 0} // Transmet l'info pour l'animation visuelle de Swipe
+                onClick={() => {
+                  setSelectedProduct(product);
+                }}
+                isFirst={index === 0}
               />
             ))}
           </div>
         </div>
       </main>
 
-      {/* Special Edition teaser */}
+      {/* Section Teaser Édition Spéciale */}
       {activeCategory !== 'edition-speciale' && (
         <section
           className="py-14 sm:py-20 relative overflow-hidden"
@@ -142,7 +144,7 @@ export default function App() {
                   Un graphisme exclusif, deux modèles. À ne pas manquer.
                 </p>
                 <button
-                  onClick={() => handleCategoryChange('edition-speciale')} // Tag GA envoyé ici aussi
+                  onClick={() => handleCategoryChange('edition-speciale')}
                   className="inline-flex items-center gap-2 bg-white text-[#1A2FA0] font-black text-sm uppercase tracking-wider px-7 py-3.5 rounded-full hover:bg-brand-coral hover:text-white transition-all duration-200 shadow-xl"
                 >
                   Découvrir la collection
@@ -173,7 +175,7 @@ export default function App() {
 
       <Footer />
 
-      {/* Product modal */}
+      {/* Fenêtre modale du produit */}
       {selectedProduct && (
         <ProductModal
           product={selectedProduct}
