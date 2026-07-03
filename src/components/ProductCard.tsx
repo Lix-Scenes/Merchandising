@@ -1,4 +1,4 @@
-import { useState, TouchEvent, useEffect } from 'react';
+import { useState, TouchEvent, useEffect, useRef } from 'react';
 import { ZoomIn } from 'lucide-react';
 import type { Product } from '../data/products';
 
@@ -16,6 +16,40 @@ export default function ProductCard({ product, isSpecialEdition, onClick, isFirs
   const [hasHovered, setHasHovered] = useState(false);
 
   const hasMultipleImages = product.images.length > 1;
+
+  // --- Tracking GA4 : "vue au scroll" ---
+  // Détecte quand la carte devient réellement visible à l'écran (pas juste présente dans le DOM),
+  // pour savoir quels articles les gens VOIENT en scrollant, indépendamment du clic.
+  const cardRef = useRef<HTMLElement | null>(null);
+  const hasTrackedView = useRef(false);
+
+  useEffect(() => {
+    const node = cardRef.current;
+    if (!node || hasTrackedView.current) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !hasTrackedView.current) {
+            hasTrackedView.current = true;
+
+            if (typeof window !== 'undefined' && (window as any).gtag !== undefined) {
+              (window as any).gtag('event', 'product_scroll_view', {
+                nom_article: product.name,
+                categorie_article: product.category,
+              });
+            }
+
+            observer.disconnect();
+          }
+        });
+      },
+      { threshold: 0.5 } // se déclenche dès que 50% de la carte est visible
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [product.name, product.category]);
 
   // Déclenche l'indicateur visuel et l'animation sur mobile / tactile
   useEffect(() => {
@@ -95,6 +129,22 @@ export default function ProductCard({ product, isSpecialEdition, onClick, isFirs
         nom_article: product.name,
         categorie_article: product.category
       });
+
+      // Événement standard e-commerce GA4 : alimente automatiquement
+      // le rapport natif "Articles" (Monétisation > Ecommerce) avec les clics/sélections
+      (window as any).gtag('event', 'select_item', {
+        item_list_id: 'catalogue_principal',
+        item_list_name: "Catalogue Lix'Scènes",
+        items: [
+          {
+            item_id: product.id.toString(),
+            item_name: product.name,
+            item_category: product.category,
+            item_variant: product.isSpecial ? 'Édition Spéciale' : 'Standard',
+            price: product.price,
+          },
+        ],
+      });
     }
 
     // 2. Déclenchement de la modal d'origine
@@ -103,6 +153,7 @@ export default function ProductCard({ product, isSpecialEdition, onClick, isFirs
 
   return (
     <article
+      ref={cardRef}
       onClick={handleCardClick}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}

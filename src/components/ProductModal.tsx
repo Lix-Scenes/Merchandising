@@ -14,6 +14,27 @@ export default function ProductModal({ product, onClose }: Props) {
 
   const hasMultipleImages = product.images.length > 1;
 
+  // --- Tracking GA4 : ouverture de la fiche détaillée ---
+  // Événement standard e-commerce "view_item" : alimente le rapport natif GA4
+  // "Articles" avec le nombre de vues détaillées par produit (le vrai "produit le plus vu").
+  useEffect(() => {
+    if (typeof window !== 'undefined' && (window as any).gtag !== undefined) {
+      (window as any).gtag('event', 'view_item', {
+        currency: 'EUR',
+        value: product.price,
+        items: [
+          {
+            item_id: product.id.toString(),
+            item_name: product.name,
+            item_category: product.category,
+            item_variant: product.isSpecial ? 'Édition Spéciale' : 'Standard',
+            price: product.price,
+          },
+        ],
+      });
+    }
+  }, [product]);
+
   // --- Gestion de la touche "Retour" du Smartphone ---
   useEffect(() => {
     // 1. On pousse un état virtuel dans l'historique du navigateur dès l'ouverture
