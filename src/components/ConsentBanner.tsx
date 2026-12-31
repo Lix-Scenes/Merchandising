@@ -24,7 +24,10 @@ export default function ConsentBanner() {
         <summary className="cursor-pointer font-bold text-stone-900 py-1">En savoir plus</summary>
         Google Analytics dépose des cookies sur ton appareil. Google reçoit les articles que tu consultes,
         le type d'appareil et ta zone géographique approximative. Ces cookies expirent au bout de 13 mois.
-        Ton choix est gardé 6 mois.
+        Ton choix est gardé 6 mois.{' '}
+        <a href="mentions-legales.html#confidentialite" className="font-bold text-stone-900 underline underline-offset-2">
+          Tout savoir sur tes données
+        </a>
       </details>
       {choice && (
         <p className="mt-2 text-sm">

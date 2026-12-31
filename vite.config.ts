@@ -5,6 +5,11 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   base: './',
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      input: ['index.html', 'mentions-legales.html'],
+    },
+  },
   optimizeDeps: {
     exclude: ['lucide-react'],
   },

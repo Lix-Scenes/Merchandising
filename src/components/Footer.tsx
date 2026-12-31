@@ -3,12 +3,13 @@ import { social } from '../data/social';
 import { trackContact } from '../analytics';
 import { askConsent } from '../consent';
 
-export default function Footer() {
+// `messages` : affiche les encarts « Une couleur en tête ? » et « Merci »
+export default function Footer({ messages = true }: { messages?: boolean }) {
   return (
     <footer className="bg-[#080808] border-t border-white/10">
 
       {/* Message blocks — coral background strip */}
-      <div className="border-b border-white/10">
+      {messages && <div className="border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
 
@@ -58,7 +59,7 @@ export default function Footer() {
 
           </div>
         </div>
-      </div>
+      </div>}
 
       {/* Bottom bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -107,9 +108,17 @@ export default function Footer() {
           {/* Legal */}
           <div className="text-white/60 text-xs text-center sm:text-right">
             <p>© {new Date().getFullYear()} Lix'Scènes — Tous droits réservés</p>
-            <button type="button" onClick={askConsent} className="mt-1 py-2 underline underline-offset-2 hover:text-white">
-              Gérer les cookies
-            </button>
+            <div className="mt-1 flex flex-wrap justify-center sm:justify-end gap-x-4">
+              <a href="mentions-legales.html" className="py-2 underline underline-offset-2 hover:text-white">
+                Mentions légales
+              </a>
+              <a href="mentions-legales.html#confidentialite" className="py-2 underline underline-offset-2 hover:text-white">
+                Confidentialité
+              </a>
+              <button type="button" onClick={askConsent} className="py-2 underline underline-offset-2 hover:text-white">
+                Gérer les cookies
+              </button>
+            </div>
           </div>
 
         </div>
