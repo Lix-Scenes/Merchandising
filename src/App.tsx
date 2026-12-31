@@ -1,13 +1,14 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import CategoryBar from './components/CategoryBar';
 import ProductCard from './components/ProductCard';
 import ProductModal from './components/ProductModal';
 import Footer from './components/Footer';
+import ConsentBanner from './components/ConsentBanner';
 import { products, categories, productsIn } from './data/products';
 import type { Category, Product } from './data/products';
-import { track } from './analytics';
+import { restoreConsent } from './consent';
 
 export default function App() {
   const [activeCategory, setActiveCategory] = useState<Category>('tous');
@@ -15,6 +16,8 @@ export default function App() {
 
   // Filtrage des produits selon la catégorie active
   const filtered = productsIn(activeCategory);
+
+  useEffect(restoreConsent, []);
 
   const closeModal = useCallback(() => setSelectedProduct(null), []);
 
@@ -29,32 +32,16 @@ export default function App() {
     }
   }, [activeCategory]);
 
-  // Fonction centralisée conforme au protocole E-commerce GA4 pour le changement de catégorie
-  const handleCategoryChange = (categoryId: Category) => {
-    setActiveCategory(categoryId);
-
-    track('view_item_list', {
-      item_list_id: "catalogue_principal",
-      item_list_name: "Catalogue Lix'Scènes",
-      items: productsIn(categoryId).map((product) => ({
-        item_id: product.id.toString(),
-        item_name: product.name,
-        item_category: product.category,
-        item_variant: product.isSpecial ? "Édition Spéciale" : "Standard"
-      }))
-    });
-  };
-
   const activeLabel = categories.find(c => c.id === activeCategory)?.label ?? '';
   const isSpecialEditionView = activeCategory === 'edition-speciale';
 
   return (
     <div className="min-h-screen bg-[#111111]">
+      <ConsentBanner />
       <Header />
       <Hero />
       
-      {/* Barre des catégories avec le tracker GA4 intégré */}
-      <CategoryBar active={activeCategory} onChange={handleCategoryChange} />
+      <CategoryBar active={activeCategory} onChange={setActiveCategory} />
 
       <main
         ref={mainRef}
@@ -150,7 +137,7 @@ export default function App() {
                   Un graphisme exclusif, deux modèles. À ne pas manquer.
                 </p>
                 <button
-                  onClick={() => handleCategoryChange('edition-speciale')}
+                  onClick={() => setActiveCategory('edition-speciale')}
                   className="inline-flex items-center gap-2 bg-white text-[#1A2FA0] font-black text-sm uppercase tracking-wider px-7 py-3.5 rounded-full hover:bg-brand-coral hover:text-white transition-all duration-200 shadow-xl"
                 >
                   Découvrir la collection
