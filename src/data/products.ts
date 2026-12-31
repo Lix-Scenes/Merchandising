@@ -14,6 +14,8 @@ export interface Product {
   price: number;
   images: string[];
   category: Exclude<Category, 'tous'>;
+  /** Autres filtres dans lesquels l'article apparaît aussi (ex. un sweat mixte dans Homme et Femme) */
+  alsoIn?: Exclude<Category, 'tous'>[];
   isSpecial?: boolean;
 }
 
@@ -24,9 +26,9 @@ export const products: Product[] = [
     sizes: 'S — 5XL',
     price: 15,
     images: [
-      'images/articles/t-shirt_homme.jpeg',
-      'images/ori/t-shirt_homme_ori.jpg',
-      'images/articles/t-shirt_homme_2.jpeg',
+      'images/articles/t-shirt_homme.webp',
+      'images/ori/t-shirt_homme_ori.webp',
+      'images/articles/t-shirt_homme_2.webp',
     ],
     category: 'homme',
   },
@@ -36,9 +38,9 @@ export const products: Product[] = [
     sizes: 'S — 5XL',
     price: 15,
     images: [
-      'images/articles/debardeur_homme.jpeg',
-      'images/ori/debardeur_homme_ori.jpg',
-      'images/articles/debardeur_homme_2.jpeg',
+      'images/articles/debardeur_homme.webp',
+      'images/ori/debardeur_homme_ori.webp',
+      'images/articles/debardeur_homme_2.webp',
     ],
     category: 'homme',
   },
@@ -48,9 +50,9 @@ export const products: Product[] = [
     sizes: 'S — 3XL',
     price: 18,
     images: [
-      'images/articles/t-shirt_homme_baseball.jpeg',
-      'images/ori/t-shirt_homme_baseball_ori.jpg',
-      'images/articles/t-shirt_homme_baseball_2.jpeg',
+      'images/articles/t-shirt_homme_baseball.webp',
+      'images/ori/t-shirt_homme_baseball_ori.webp',
+      'images/articles/t-shirt_homme_baseball_2.webp',
     ],
     category: 'homme',
   },
@@ -60,9 +62,9 @@ export const products: Product[] = [
     sizes: 'S — 4XL',
     price: 50,
     images: [
-      'images/articles/gilet_a_capuche_homme.jpeg',
-      'images/ori/gilet_a_capuche_homme_ori.jpg',
-      'images/articles/gilet_a_capuche_homme_2.jpeg',
+      'images/articles/gilet_a_capuche_homme.webp',
+      'images/ori/gilet_a_capuche_homme_ori.webp',
+      'images/articles/gilet_a_capuche_homme_2.webp',
     ],
     category: 'homme',
   },
@@ -72,9 +74,9 @@ export const products: Product[] = [
     sizes: 'S — 3XL',
     price: 60,
     images: [
-      'images/articles/blouson_teddy_homme.jpeg',
-      'images/ori/blouson_teddy_homme_ori.jpg',
-      'images/articles/blouson_teddy_homme_2.jpeg',
+      'images/articles/blouson_teddy_homme.webp',
+      'images/ori/blouson_teddy_homme_ori.webp',
+      'images/articles/blouson_teddy_homme_2.webp',
     ],
     category: 'homme',
   },
@@ -84,9 +86,9 @@ export const products: Product[] = [
     sizes: 'XS — XXL',
     price: 15,
     images: [
-      'images/articles/t-shirt_femme.jpeg',
-      'images/ori/t-shirt_femme_ori.jpg',
-      'images/articles/t-shirt_femme_2.jpeg',
+      'images/articles/t-shirt_femme.webp',
+      'images/ori/t-shirt_femme_ori.webp',
+      'images/articles/t-shirt_femme_2.webp',
     ],
     category: 'femme',
   },
@@ -96,9 +98,9 @@ export const products: Product[] = [
     sizes: 'XS — XXL',
     price: 15,
     images: [
-      'images/articles/debardeur_femme.jpeg',
-      'images/ori/debardeur_femme_ori.jpg',
-      'images/articles/debardeur_femme_2.jpeg',
+      'images/articles/debardeur_femme.webp',
+      'images/ori/debardeur_femme_ori.webp',
+      'images/articles/debardeur_femme_2.webp',
     ],
     category: 'femme',
   },
@@ -108,9 +110,9 @@ export const products: Product[] = [
     sizes: 'S — XL',
     price: 50,
     images: [
-      'images/articles/gilet_a_capuche_femme.jpeg',
-      'images/ori/gilet_a_capuche_femme_ori.jpg',
-      'images/articles/gilet_a_capuche_femme_2.jpeg',
+      'images/articles/gilet_a_capuche_femme.webp',
+      'images/ori/gilet_a_capuche_femme_ori.webp',
+      'images/articles/gilet_a_capuche_femme_2.webp',
     ],
     category: 'femme',
   },
@@ -120,11 +122,12 @@ export const products: Product[] = [
     sizes: 'S — 4XL',
     price: 25,
     images: [
-      'images/articles/sweat_mixte.jpeg',
-      'images/ori/sweat_mixte_ori.jpg',
-      'images/articles/sweat_mixte_2.jpeg',
+      'images/articles/sweat_mixte.webp',
+      'images/ori/sweat_mixte_ori.webp',
+      'images/articles/sweat_mixte_2.webp',
     ],
     category: 'mixte',
+    alsoIn: ['homme', 'femme'],
   },
   {
     id: 10,
@@ -132,11 +135,12 @@ export const products: Product[] = [
     sizes: 'S — 5XL',
     price: 30,
     images: [
-      'images/articles/sweat_a_capuche_mixte.jpeg',
-      'images/ori/sweat_a_capuche_mixte_ori.jpg',
-      'images/articles/sweat_a_capuche_mixte_2.jpeg',
+      'images/articles/sweat_a_capuche_mixte.webp',
+      'images/ori/sweat_a_capuche_mixte_ori.webp',
+      'images/articles/sweat_a_capuche_mixte_2.webp',
     ],
     category: 'mixte',
+    alsoIn: ['homme', 'femme'],
   },
   {
     id: 11,
@@ -144,9 +148,9 @@ export const products: Product[] = [
     sizes: '2 — 14 ans',
     price: 15,
     images: [
-      'images/articles/t-shirt_enfant.jpeg',
-      'images/ori/t-shirt_enfant_ori.jpg',
-      'images/articles/t-shirt_enfant_2.jpeg',
+      'images/articles/t-shirt_enfant.webp',
+      'images/ori/t-shirt_enfant_ori.webp',
+      'images/articles/t-shirt_enfant_2.webp',
     ],
     category: 'enfant',
   },
@@ -156,9 +160,9 @@ export const products: Product[] = [
     sizes: 'Taille unique',
     price: 30,
     images: [
-      'images/articles/tablier.jpeg',
-      'images/ori/tablier_ori.jpg',
-      'images/articles/tablier_2.jpeg',
+      'images/articles/tablier.webp',
+      'images/ori/tablier_ori.webp',
+      'images/articles/tablier_2.webp',
     ],
     category: 'accessoires',
   },
@@ -168,9 +172,9 @@ export const products: Product[] = [
     sizes: 'Taille unique',
     price: 15,
     images: [
-      'images/articles/casquette.jpeg',
-      'images/ori/casquette_ori.jpg',
-      'images/articles/casquette_2.jpeg',
+      'images/articles/casquette.webp',
+      'images/ori/casquette_ori.webp',
+      'images/articles/casquette_2.webp',
     ],
     category: 'accessoires',
   },
@@ -180,9 +184,9 @@ export const products: Product[] = [
     sizes: 'Taille unique',
     price: 15,
     images: [
-      'images/articles/bonnet.jpeg',
-      'images/ori/bonnet_ori.jpg',
-      'images/articles/bonnet_2.jpeg',
+      'images/articles/bonnet.webp',
+      'images/ori/bonnet_ori.webp',
+      'images/articles/bonnet_2.webp',
     ],
     category: 'accessoires',
   },
@@ -192,9 +196,9 @@ export const products: Product[] = [
     sizes: 'Taille unique',
     price: 15,
     images: [
-      'images/articles/sac_a_dos.jpeg',
-      'images/ori/sac_a_dos_ori.jpg',
-      'images/articles/sac_a_dos_2.jpeg',
+      'images/articles/sac_a_dos.webp',
+      'images/ori/sac_a_dos_ori.webp',
+      'images/articles/sac_a_dos_2.webp',
     ],
     category: 'accessoires',
   },
@@ -204,11 +208,12 @@ export const products: Product[] = [
     sizes: 'S — 5XL',
     price: 20,
     images: [
-      'images/articles/t-shirt_edition_speciale_homme.jpeg',
-      'images/ori/t-shirt_edition_speciale_homme_ori.jpg',
-      'images/articles/t-shirt_edition_speciale_homme_2.jpeg',
+      'images/articles/t-shirt_edition_speciale_homme.webp',
+      'images/ori/t-shirt_edition_speciale_homme_ori.webp',
+      'images/articles/t-shirt_edition_speciale_homme_2.webp',
     ],
     category: 'edition-speciale',
+    alsoIn: ['homme'],
     isSpecial: true,
   },
   {
@@ -217,14 +222,20 @@ export const products: Product[] = [
     sizes: 'XS — XXL',
     price: 20,
     images: [
-      'images/articles/t-shirt_edition_speciale_femme.jpeg',
-      'images/ori/t-shirt_edition_speciale_femme_ori.jpg',
-      'images/articles/t-shirt_edition_speciale_femme_2.jpeg',
+      'images/articles/t-shirt_edition_speciale_femme.webp',
+      'images/ori/t-shirt_edition_speciale_femme_ori.webp',
+      'images/articles/t-shirt_edition_speciale_femme_2.webp',
     ],
     category: 'edition-speciale',
+    alsoIn: ['femme'],
     isSpecial: true,
   },
 ];
+
+export function productsIn(category: Category): Product[] {
+  if (category === 'tous') return products;
+  return products.filter(p => p.category === category || p.alsoIn?.includes(category));
+}
 
 export const categories: { id: Category; label: string }[] = [
   { id: 'tous', label: 'Tous' },

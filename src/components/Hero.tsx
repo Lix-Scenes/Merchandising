@@ -1,6 +1,7 @@
 export default function Hero() {
   return (
-    <section className="w-full bg-stone-950 overflow-hidden">
+    <section aria-label="À l'affiche" className="w-full bg-stone-950 overflow-hidden">
+      <h1 className="sr-only">Lix'Scènes — Catalogue officiel</h1>
       {/* On définit une hauteur fixe propre qui s'adapte aux écrans (téléphone, tablette, PC) */}
       <div className="flex h-[200px] sm:h-[300px] md:h-[400px] w-full">
         
@@ -18,8 +19,8 @@ export default function Hero() {
         {/* Changement de bg-stone-900 à bg-white pour que le fond blanc de ton logo s'intègre parfaitement */}
         <div className="flex-1 min-w-[180px] max-w-[320px] border-l border-white/10 bg-white hidden sm:block">
           <img
-            src="images/DA/Logo_rond.png"
-            alt="Bonne Année 2026 — Lix'Scènes"
+            src="images/DA/Logo_rond.webp"
+            alt=""
             /* CORRIGÉ : object-contain pour que le logo rond reste entier */
             className="w-full h-full object-contain object-center"
           />

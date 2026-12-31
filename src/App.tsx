@@ -1,44 +1,48 @@
-import { useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import CategoryBar from './components/CategoryBar';
 import ProductCard from './components/ProductCard';
 import ProductModal from './components/ProductModal';
 import Footer from './components/Footer';
-import { products, categories } from './data/products';
+import { products, categories, productsIn } from './data/products';
 import type { Category, Product } from './data/products';
+import { track } from './analytics';
 
 export default function App() {
   const [activeCategory, setActiveCategory] = useState<Category>('tous');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   // Filtrage des produits selon la catégorie active
-  const filtered =
-    activeCategory === 'tous'
-      ? products
-      : products.filter(p => p.category === activeCategory);
+  const filtered = productsIn(activeCategory);
+
+  const closeModal = useCallback(() => setSelectedProduct(null), []);
+
+  // Au changement de catégorie, on ramène le début de la grille à l'écran s'il est passé au-dessus
+  const mainRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const main = mainRef.current;
+    if (!main) return;
+    const barsHeight = parseFloat(getComputedStyle(main).scrollMarginTop);
+    if (main.getBoundingClientRect().top < barsHeight) {
+      main.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  }, [activeCategory]);
 
   // Fonction centralisée conforme au protocole E-commerce GA4 pour le changement de catégorie
   const handleCategoryChange = (categoryId: Category) => {
     setActiveCategory(categoryId);
 
-    if (typeof window !== 'undefined' && (window as any).gtag !== undefined) {
-      // Récupération des produits qui vont s'afficher pour cette catégorie
-      const productsInList = categoryId === 'tous' 
-        ? products 
-        : products.filter(p => p.category === categoryId);
-
-      (window as any).gtag('event', 'view_item_list', {
-        item_list_id: "catalogue_principal",
-        item_list_name: "Catalogue Lix'Scènes",
-        items: productsInList.map((product) => ({
-          item_id: product.id.toString(),
-          item_name: product.name,
-          item_category: product.category,
-          item_variant: product.isSpecial ? "Édition Spéciale" : "Standard"
-        }))
-      });
-    }
+    track('view_item_list', {
+      item_list_id: "catalogue_principal",
+      item_list_name: "Catalogue Lix'Scènes",
+      items: productsIn(categoryId).map((product) => ({
+        item_id: product.id.toString(),
+        item_name: product.name,
+        item_category: product.category,
+        item_variant: product.isSpecial ? "Édition Spéciale" : "Standard"
+      }))
+    });
   };
 
   const activeLabel = categories.find(c => c.id === activeCategory)?.label ?? '';
@@ -53,7 +57,8 @@ export default function App() {
       <CategoryBar active={activeCategory} onChange={handleCategoryChange} />
 
       <main
-        className={`py-10 sm:py-14 transition-colors duration-300 ${
+        ref={mainRef}
+        className={`scroll-mt-32 sm:scroll-mt-40 py-10 sm:py-14 transition-colors duration-300 ${
           isSpecialEditionView ? 'bg-[#0A0F2E]' : 'bg-stone-100'
         }`}
       >
@@ -74,7 +79,7 @@ export default function App() {
                   {activeCategory === 'tous' ? 'Tous les articles' : activeLabel}
                 </h2>
                 {isSpecialEditionView && (
-                  <p className="text-white/40 text-xs uppercase tracking-widest font-bold mt-0.5">
+                  <p className="text-white/60 text-xs uppercase tracking-widest font-bold mt-0.5">
                     Schlapp von Lixingen
                   </p>
                 )}
@@ -82,7 +87,7 @@ export default function App() {
             </div>
             <span
               className={`text-xs font-bold uppercase tracking-wider tabular-nums ${
-                isSpecialEditionView ? 'text-white/30' : 'text-stone-400'
+                isSpecialEditionView ? 'text-white/60' : 'text-stone-600'
               }`}
             >
               {filtered.length} article{filtered.length > 1 ? 's' : ''}
@@ -121,6 +126,7 @@ export default function App() {
       {/* Section Teaser Édition Spéciale */}
       {activeCategory !== 'edition-speciale' && (
         <section
+          aria-label="Édition Spéciale"
           className="py-14 sm:py-20 relative overflow-hidden"
           style={{ background: 'linear-gradient(135deg, #0D1A6B 0%, #1A2FA0 50%, #0D1A6B 100%)' }}
         >
@@ -130,17 +136,17 @@ export default function App() {
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row items-center gap-8 sm:gap-12">
               <div className="flex-1 text-center sm:text-left">
-                <p className="text-brand-coral text-xs font-black uppercase tracking-[0.25em] mb-3">
+                <p className="text-brand-orange text-xs font-black uppercase tracking-[0.25em] mb-3">
                   Collection exclusive
                 </p>
                 <h2 className="text-white font-black text-3xl sm:text-5xl uppercase leading-tight tracking-tight mb-4">
                   Édition<br />
                   <span className="text-brand-coral">Spéciale</span>
                 </h2>
-                <p className="text-white/60 text-sm mb-2 font-semibold uppercase tracking-wider">
+                <p className="text-white/80 text-sm mb-2 font-semibold uppercase tracking-wider">
                   Schlapp von Lixingen
                 </p>
-                <p className="text-white/40 text-sm max-w-sm mb-8">
+                <p className="text-white/70 text-sm max-w-sm mb-8">
                   Un graphisme exclusif, deux modèles. À ne pas manquer.
                 </p>
                 <button
@@ -162,6 +168,7 @@ export default function App() {
                     >
                       <img
                         src={p.images[0]}
+                        loading="lazy"
                         alt={p.name}
                         className="w-28 sm:w-36 h-36 sm:h-48 object-cover object-top rounded-xl border-2 border-white/20 shadow-2xl"
                       />
@@ -179,7 +186,7 @@ export default function App() {
       {selectedProduct && (
         <ProductModal
           product={selectedProduct}
-          onClose={() => setSelectedProduct(null)}
+          onClose={closeModal}
         />
       )}
     </div>

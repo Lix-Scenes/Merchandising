@@ -4,13 +4,13 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20 sm:h-24">
           <img
-            src="images/DA/Logo_rond.png"
+            src="images/DA/Logo_rond.webp"
             alt="Lix'Scènes Live Music"
             className="h-16 sm:h-20 w-auto object-contain"
           />
           <div className="hidden sm:flex items-center gap-3">
             <span className="w-1.5 h-1.5 rounded-full bg-brand-coral" />
-            <span className="text-white/50 text-sm font-medium tracking-widest uppercase">
+            <span className="text-white/60 text-sm font-medium tracking-widest uppercase">
               Catalogue Officiel
             </span>
           </div>
