@@ -1,5 +1,7 @@
 import { Facebook, Instagram, Palette, Heart } from 'lucide-react';
 import { social } from '../data/social';
+import { trackContact } from '../analytics';
+import { askConsent } from '../consent';
 
 export default function Footer() {
   return (
@@ -80,6 +82,7 @@ export default function Footer() {
           <div className="flex items-center gap-3">
             <a
               href={social.facebook}
+              onClick={() => trackContact('Facebook')}
               target="_blank"
               rel="noreferrer"
               aria-label="Facebook Lix'Scènes"
@@ -90,6 +93,7 @@ export default function Footer() {
             </a>
             <a
               href={social.instagram}
+              onClick={() => trackContact('Instagram')}
               target="_blank"
               rel="noreferrer"
               aria-label="Instagram @lix.scenes"
@@ -101,9 +105,12 @@ export default function Footer() {
           </div>
 
           {/* Legal */}
-          <p className="text-white/60 text-xs text-center sm:text-right">
-            © {new Date().getFullYear()} Lix'Scènes — Tous droits réservés
-          </p>
+          <div className="text-white/60 text-xs text-center sm:text-right">
+            <p>© {new Date().getFullYear()} Lix'Scènes — Tous droits réservés</p>
+            <button type="button" onClick={askConsent} className="mt-1 py-2 underline underline-offset-2 hover:text-white">
+              Gérer les cookies
+            </button>
+          </div>
 
         </div>
       </div>

@@ -2,7 +2,7 @@ import { X, ChevronLeft, ChevronRight, Facebook, Instagram } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, TouchEvent } from 'react';
 import type { Product } from '../data/products';
 import { social } from '../data/social';
-import { track } from '../analytics';
+import { trackArticleOpened, trackContact } from '../analytics';
 
 interface Props {
   product: Product;
@@ -16,24 +16,8 @@ export default function ProductModal({ product, onClose }: Props) {
 
   const hasMultipleImages = product.images.length > 1;
 
-  // --- Tracking GA4 : ouverture de la fiche détaillée ---
-  // Événement standard e-commerce "view_item" : alimente le rapport natif GA4
-  // "Articles" avec le nombre de vues détaillées par produit (le vrai "produit le plus vu").
-  useEffect(() => {
-    track('view_item', {
-      currency: 'EUR',
-      value: product.price,
-      items: [
-        {
-          item_id: product.id.toString(),
-          item_name: product.name,
-          item_category: product.category,
-          item_variant: product.isSpecial ? 'Édition Spéciale' : 'Standard',
-          price: product.price,
-        },
-      ],
-    });
-  }, [product]);
+  // Mesure d'audience : ouverture de la fiche
+  useEffect(() => trackArticleOpened(product), [product]);
 
   // --- Fenêtre native : le navigateur garde le focus dans la fiche,
   // puis le rend à l'article d'origine à la fermeture ---
@@ -298,6 +282,7 @@ export default function ProductModal({ product, onClose }: Props) {
             <div className="mt-4 flex flex-wrap gap-3">
               <a
                 href={social.instagram}
+                onClick={() => trackContact('Instagram', product)}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-stone-900 hover:bg-stone-700 text-white text-sm font-bold transition-colors"
@@ -307,6 +292,7 @@ export default function ProductModal({ product, onClose }: Props) {
               </a>
               <a
                 href={social.facebook}
+                onClick={() => trackContact('Facebook', product)}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-stone-900 hover:bg-stone-700 text-white text-sm font-bold transition-colors"

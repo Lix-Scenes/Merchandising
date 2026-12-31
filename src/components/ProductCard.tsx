@@ -1,7 +1,8 @@
 import { useState, TouchEvent, useEffect, useRef } from 'react';
 import { ZoomIn } from 'lucide-react';
 import type { Product } from '../data/products';
-import { track } from '../analytics';
+import { trackArticleSeen } from '../analytics';
+import { useConsent } from '../consent';
 
 interface Props {
   product: Product;
@@ -24,23 +25,17 @@ export default function ProductCard({ product, isSpecialEdition, onClick, isFirs
   // Détecte quand la carte devient réellement visible à l'écran (pas juste présente dans le DOM),
   // pour savoir quels articles les gens VOIENT en scrollant, indépendamment du clic.
   const cardRef = useRef<HTMLElement | null>(null);
-  const hasTrackedView = useRef(false);
+  const { choice } = useConsent();
 
   useEffect(() => {
     const node = cardRef.current;
-    if (!node || hasTrackedView.current) return;
+    if (!node || choice !== 'accepte') return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting && !hasTrackedView.current) {
-            hasTrackedView.current = true;
-
-            track('product_scroll_view', {
-              nom_article: product.name,
-              categorie_article: product.category,
-            });
-
+          if (entry.isIntersecting) {
+            trackArticleSeen(product);
             observer.disconnect();
           }
         });
@@ -50,7 +45,7 @@ export default function ProductCard({ product, isSpecialEdition, onClick, isFirs
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [product.name, product.category]);
+  }, [product, choice]);
 
   // Déclenche l'indicateur visuel et l'animation sur mobile / tactile
   useEffect(() => {
@@ -73,12 +68,6 @@ export default function ProductCard({ product, isSpecialEdition, onClick, isFirs
   const next = (e: React.MouseEvent | TouchEvent) => {
     e.stopPropagation();
     setImgIndex(i => (i + 1) % product.images.length);
-
-    // [IDÉE : SWIPE] Utilisation d'un événement personnalisé pour mesurer l'engagement
-    track('product_interaction', {
-      item_name: product.name,
-      action_type: "swipe_image"
-    });
   };
 
   // --- Gestion du Survol (PC) ---
@@ -120,38 +109,10 @@ export default function ProductCard({ product, isSpecialEdition, onClick, isFirs
     setTouchStartX(null);
   };
 
-  // --- Gestion du clic simplifiée et directe pour ton Catalogue ---
-  const handleCardClick = () => {
-    // Événement personnalisé pour envoyer le texte brut à l'interface en Temps Réel
-    track('clic_article', {
-      nom_article: product.name,
-      categorie_article: product.category
-    });
-
-    // Événement standard e-commerce GA4 : alimente automatiquement
-    // le rapport natif "Articles" (Monétisation > Ecommerce) avec les clics/sélections
-    track('select_item', {
-      item_list_id: 'catalogue_principal',
-      item_list_name: "Catalogue Lix'Scènes",
-      items: [
-        {
-          item_id: product.id.toString(),
-          item_name: product.name,
-          item_category: product.category,
-          item_variant: product.isSpecial ? 'Édition Spéciale' : 'Standard',
-          price: product.price,
-        },
-      ],
-    });
-
-    // 2. Déclenchement de la modal d'origine
-    onClick();
-  };
-
   return (
     <article
       ref={cardRef}
-      onClick={handleCardClick}
+      onClick={onClick}
       onPointerEnter={() => setGalleryReady(true)}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
