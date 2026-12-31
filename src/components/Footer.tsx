@@ -1,11 +1,12 @@
 import { Facebook, Instagram, Palette, Heart } from 'lucide-react';
+import { social } from '../data/social';
 
 export default function Footer() {
   return (
-    <footer className="bg-[#080808] border-t border-white/8">
+    <footer className="bg-[#080808] border-t border-white/10">
 
       {/* Message blocks — coral background strip */}
-      <div className="border-b border-white/8">
+      <div className="border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
 
@@ -27,7 +28,7 @@ export default function Footer() {
             </div>
 
             {/* Merci */}
-            <div className="rounded-2xl border border-white/10 bg-white/4 p-6">
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
               <div className="flex items-center gap-2 mb-3">
                 <Heart size={16} className="text-white/60 shrink-0" />
                 <p className="text-white font-black text-sm uppercase tracking-wider">
@@ -50,7 +51,7 @@ export default function Footer() {
               <p className="text-white font-bold text-sm mt-4">
                 Alors un immense merci pour ça !
               </p>
-              <p className="text-white/40 text-xs mt-1">L'équipe Lix'Scènes</p>
+              <p className="text-white/60 text-xs mt-1">L'équipe Lix'Scènes</p>
             </div>
 
           </div>
@@ -64,34 +65,35 @@ export default function Footer() {
           {/* Brand */}
           <div className="flex items-center gap-3">
             <img
-              src="images/Logo.jpg"
-              alt="Lix'Scènes"
+              src="images/DA/Logo_rond.webp"
+              alt=""
+              loading="lazy"
               className="h-12 w-auto object-contain"
             />
             <div>
               <p className="text-white font-black text-sm uppercase tracking-tight">Lix'Scènes</p>
-              <p className="text-white/30 text-xs">Association Live Music</p>
+              <p className="text-white/60 text-xs">Association Live Music</p>
             </div>
           </div>
 
           {/* Social links */}
           <div className="flex items-center gap-3">
             <a
-              href="https://www.facebook.com/p/Lixsc%C3%A8nes-100057350264627/"
+              href={social.facebook}
               target="_blank"
               rel="noreferrer"
               aria-label="Facebook Lix'Scènes"
-              className="inline-flex items-center gap-2 text-white/50 hover:text-white bg-white/6 hover:bg-[#1877F2]/20 border border-white/10 px-3.5 py-2 rounded-full transition-all duration-200 text-sm font-medium"
+              className="inline-flex items-center gap-2 text-white/60 hover:text-white bg-white/5 hover:bg-[#1877F2]/20 border border-white/10 px-3.5 py-2 rounded-full transition-all duration-200 text-sm font-medium"
             >
               <Facebook size={14} />
               <span>Facebook</span>
             </a>
             <a
-              href="https://www.instagram.com/lix.scenes/"
+              href={social.instagram}
               target="_blank"
               rel="noreferrer"
               aria-label="Instagram @lix.scenes"
-              className="inline-flex items-center gap-2 text-white/50 hover:text-white bg-white/6 hover:bg-[#E1306C]/20 border border-white/10 px-3.5 py-2 rounded-full transition-all duration-200 text-sm font-medium"
+              className="inline-flex items-center gap-2 text-white/60 hover:text-white bg-white/5 hover:bg-[#E1306C]/20 border border-white/10 px-3.5 py-2 rounded-full transition-all duration-200 text-sm font-medium"
             >
               <Instagram size={14} />
               <span>@lix.scenes</span>
@@ -99,7 +101,7 @@ export default function Footer() {
           </div>
 
           {/* Legal */}
-          <p className="text-white/15 text-xs text-center sm:text-right">
+          <p className="text-white/60 text-xs text-center sm:text-right">
             © {new Date().getFullYear()} Lix'Scènes — Tous droits réservés
           </p>
 

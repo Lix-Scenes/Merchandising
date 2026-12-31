@@ -1,6 +1,8 @@
-import { X, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useEffect, useState, TouchEvent } from 'react';
+import { X, ChevronLeft, ChevronRight, Facebook, Instagram } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState, TouchEvent } from 'react';
 import type { Product } from '../data/products';
+import { social } from '../data/social';
+import { track } from '../analytics';
 
 interface Props {
   product: Product;
@@ -18,27 +20,37 @@ export default function ProductModal({ product, onClose }: Props) {
   // Événement standard e-commerce "view_item" : alimente le rapport natif GA4
   // "Articles" avec le nombre de vues détaillées par produit (le vrai "produit le plus vu").
   useEffect(() => {
-    if (typeof window !== 'undefined' && (window as any).gtag !== undefined) {
-      (window as any).gtag('event', 'view_item', {
-        currency: 'EUR',
-        value: product.price,
-        items: [
-          {
-            item_id: product.id.toString(),
-            item_name: product.name,
-            item_category: product.category,
-            item_variant: product.isSpecial ? 'Édition Spéciale' : 'Standard',
-            price: product.price,
-          },
-        ],
-      });
-    }
+    track('view_item', {
+      currency: 'EUR',
+      value: product.price,
+      items: [
+        {
+          item_id: product.id.toString(),
+          item_name: product.name,
+          item_category: product.category,
+          item_variant: product.isSpecial ? 'Édition Spéciale' : 'Standard',
+          price: product.price,
+        },
+      ],
+    });
   }, [product]);
+
+  // --- Fenêtre native : le navigateur garde le focus dans la fiche,
+  // puis le rend à l'article d'origine à la fermeture ---
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    dialog?.showModal();
+    closeButtonRef.current?.focus();
+    return () => dialog?.close();
+  }, []);
 
   // --- Gestion de la touche "Retour" du Smartphone ---
   useEffect(() => {
-    // 1. On pousse un état virtuel dans l'historique du navigateur dès l'ouverture
-    window.history.pushState({ modalOpen: true }, '');
+    // 1. On pousse un état virtuel dans l'historique du navigateur dès l'ouverture.
+    // Le délai évite que le double montage de React en développement ne referme la fiche.
+    const pushTimer = setTimeout(() => window.history.pushState({ modalOpen: true }, ''));
 
     // 2. Si l'utilisateur clique sur "Retour" sur son téléphone, cela déclenche 'popstate'
     const handlePopState = () => {
@@ -48,8 +60,9 @@ export default function ProductModal({ product, onClose }: Props) {
     window.addEventListener('popstate', handlePopState);
 
     return () => {
+      clearTimeout(pushTimer);
       window.removeEventListener('popstate', handlePopState);
-      
+
       // Si la modal se ferme via la croix ou le clic extérieur (et pas via le bouton retour),
       // on nettoie l'état virtuel pour ne pas polluer l'historique de l'utilisateur
       if (window.history.state?.modalOpen) {
@@ -59,10 +72,8 @@ export default function ProductModal({ product, onClose }: Props) {
   }, [onClose]);
   // ----------------------------------------------------
 
-  // Fermeture avec la touche Échap sur ordinateur + blocage défilement du fond
+  // Blocage du défilement du fond + indicateur de swipe
   useEffect(() => {
-    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', handler);
     document.body.style.overflow = 'hidden';
 
     if (hasMultipleImages) {
@@ -71,7 +82,6 @@ export default function ProductModal({ product, onClose }: Props) {
         setShowSwipeHint(true);
         const timer = setTimeout(() => setShowSwipeHint(false), 3500);
         return () => {
-          window.removeEventListener('keydown', handler);
           document.body.style.overflow = '';
           clearTimeout(timer);
         };
@@ -79,10 +89,9 @@ export default function ProductModal({ product, onClose }: Props) {
     }
 
     return () => {
-      window.removeEventListener('keydown', handler);
       document.body.style.overflow = '';
     };
-  }, [onClose, hasMultipleImages]);
+  }, [hasMultipleImages]);
 
   const prev = () => setActiveImg(i => (i - 1 + product.images.length) % product.images.length);
   const next = () => setActiveImg(i => (i + 1) % product.images.length);
@@ -110,9 +119,12 @@ export default function ProductModal({ product, onClose }: Props) {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-stretch justify-end"
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="fiche-titre"
+      className="fixed inset-0 z-[100] flex items-stretch justify-end w-full h-full max-w-none max-h-none m-0 p-0 border-0 bg-transparent"
       onClick={onClose}
+      onCancel={e => { e.preventDefault(); onClose(); }}
     >
       {/* Préchargement de toutes les images de la galerie */}
       {product.images.map((src, idx) => (
@@ -130,6 +142,7 @@ export default function ProductModal({ product, onClose }: Props) {
       >
         {/* Close button */}
         <button
+          ref={closeButtonRef}
           onClick={onClose}
           aria-label="Fermer"
           className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-black/10 hover:bg-black/20 flex items-center justify-center transition-colors"
@@ -173,7 +186,7 @@ export default function ProductModal({ product, onClose }: Props) {
 
           {/* Badge "Swipe" flottant */}
           {showSwipeHint && (
-            <div className="absolute top-4 right-16 z-20 pointer-events-none bg-black/75 backdrop-blur-xs text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full flex items-center gap-2 shadow-lg transition-opacity duration-500">
+            <div className="absolute top-4 right-16 z-20 pointer-events-none bg-black/75 backdrop-blur-sm text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full flex items-center gap-2 shadow-lg transition-opacity duration-500">
               <svg 
                 xmlns="http://www.w3.org/2000/svg" 
                 viewBox="0 0 24 24" 
@@ -248,17 +261,17 @@ export default function ProductModal({ product, onClose }: Props) {
 
         {/* Product info */}
         <div className="flex-1 p-6 sm:p-8">
-          <p className="text-stone-400 text-[10px] uppercase tracking-widest font-bold mb-2">
+          <p className="text-stone-500 text-[10px] uppercase tracking-widest font-bold mb-2">
             {product.isSpecial ? 'Édition Spéciale · Schlapp von Lixingen' : 'Collection Lix\'Scènes'}
           </p>
 
-          <h2 className="font-black text-stone-900 text-2xl sm:text-3xl uppercase tracking-tight leading-none mb-6">
+          <h2 id="fiche-titre" className="font-black text-stone-900 text-2xl sm:text-3xl uppercase tracking-tight leading-none mb-6">
             {product.name}
           </h2>
 
           {/* Sizes */}
           <div className="mb-6">
-            <p className="text-stone-400 text-[10px] uppercase tracking-widest font-bold mb-2">
+            <p className="text-stone-500 text-[10px] uppercase tracking-widest font-bold mb-2">
               Tailles disponibles
             </p>
             <div className="inline-flex items-center gap-2 bg-stone-100 rounded-xl px-4 py-2.5 border border-stone-200">
@@ -274,7 +287,7 @@ export default function ProductModal({ product, onClose }: Props) {
             >
               {product.price} €
             </span>
-            <span className="text-stone-400 text-sm font-medium">/ article</span>
+            <span className="text-stone-500 text-sm font-medium">/ article</span>
           </div>
 
           {/* Info note */}
@@ -282,6 +295,26 @@ export default function ProductModal({ product, onClose }: Props) {
             <p className="text-stone-500 text-sm leading-relaxed">
               Cet article est disponible lors de nos événements et chez les membres de l'association. Pour toute commande, contactez-nous via nos réseaux sociaux.
             </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <a
+                href={social.instagram}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-stone-900 hover:bg-stone-700 text-white text-sm font-bold transition-colors"
+              >
+                <Instagram size={16} />
+                Instagram
+              </a>
+              <a
+                href={social.facebook}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-stone-900 hover:bg-stone-700 text-white text-sm font-bold transition-colors"
+              >
+                <Facebook size={16} />
+                Facebook
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -302,6 +335,6 @@ export default function ProductModal({ product, onClose }: Props) {
           50% { transform: translateX(-4px); opacity: 1; }
         }
       `}</style>
-    </div>
+    </dialog>
   );
 }
